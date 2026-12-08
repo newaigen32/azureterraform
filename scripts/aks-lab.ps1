@@ -4,9 +4,9 @@ param(
   [ValidateSet("init", "fmt", "validate", "plan", "apply", "reconcile", "connect", "status", "start", "stop", "destroy")]
   [string]$Action,
 
-  [string]$Environment = "aks-learning",
+  [string]$Environment = "aks-optrack-DEV",
 
-  [string]$VarFile = "components\azure-aks-cluster\terraform.tfvars",
+  [string]$VarFile = "environments\aks-optrack-DEV\terraform.tfvars",
 
   [switch]$AllowDestructive,
 
@@ -60,7 +60,7 @@ function Invoke-ExternalCommand {
 
 function Assert-VarFile {
   if (-not (Test-Path -LiteralPath $varFilePath -PathType Leaf)) {
-    throw "Missing $varFilePath. Copy components\azure-aks-cluster\terraform.tfvars.example to terraform.tfvars in the same directory and set your values first."
+    throw "Missing $varFilePath. Copy environments\aks-optrack-DEV\terraform.tfvars.example to terraform.tfvars in the same directory and set your values first."
   }
 }
 
@@ -125,31 +125,35 @@ switch ($Action) {
   "connect" {
     Assert-Command -Name "az"
     Assert-Command -Name "kubectl"
+    $subscriptionId = Get-TerraformOutput -Name "subscription_id"
     $resourceGroup = Get-TerraformOutput -Name "resource_group_name"
     $clusterName = Get-TerraformOutput -Name "cluster_name"
-    Invoke-ExternalCommand -Command "az" -Arguments @("aks", "get-credentials", "--resource-group", $resourceGroup, "--name", $clusterName, "--overwrite-existing") -WorkingDirectory $environmentPath
+    Invoke-ExternalCommand -Command "az" -Arguments @("aks", "get-credentials", "--resource-group", $resourceGroup, "--name", $clusterName, "--subscription", $subscriptionId, "--overwrite-existing") -WorkingDirectory $environmentPath
     Invoke-ExternalCommand -Command "kubectl" -Arguments @("get", "nodes", "-L", "kubernetes.io/arch") -WorkingDirectory $environmentPath
   }
 
   "status" {
     Assert-Command -Name "az"
+    $subscriptionId = Get-TerraformOutput -Name "subscription_id"
     $resourceGroup = Get-TerraformOutput -Name "resource_group_name"
     $clusterName = Get-TerraformOutput -Name "cluster_name"
-    Invoke-ExternalCommand -Command "az" -Arguments @("aks", "show", "--resource-group", $resourceGroup, "--name", $clusterName, "--query", "{name:name,powerState:powerState.code,provisioningState:provisioningState}", "--output", "table") -WorkingDirectory $environmentPath
+    Invoke-ExternalCommand -Command "az" -Arguments @("aks", "show", "--resource-group", $resourceGroup, "--name", $clusterName, "--subscription", $subscriptionId, "--query", "{name:name,powerState:powerState.code,provisioningState:provisioningState}", "--output", "table") -WorkingDirectory $environmentPath
   }
 
   "start" {
     Assert-Command -Name "az"
+    $subscriptionId = Get-TerraformOutput -Name "subscription_id"
     $resourceGroup = Get-TerraformOutput -Name "resource_group_name"
     $clusterName = Get-TerraformOutput -Name "cluster_name"
-    Invoke-ExternalCommand -Command "az" -Arguments @("aks", "start", "--resource-group", $resourceGroup, "--name", $clusterName) -WorkingDirectory $environmentPath
+    Invoke-ExternalCommand -Command "az" -Arguments @("aks", "start", "--resource-group", $resourceGroup, "--name", $clusterName, "--subscription", $subscriptionId) -WorkingDirectory $environmentPath
   }
 
   "stop" {
     Assert-Command -Name "az"
+    $subscriptionId = Get-TerraformOutput -Name "subscription_id"
     $resourceGroup = Get-TerraformOutput -Name "resource_group_name"
     $clusterName = Get-TerraformOutput -Name "cluster_name"
-    Invoke-ExternalCommand -Command "az" -Arguments @("aks", "stop", "--resource-group", $resourceGroup, "--name", $clusterName) -WorkingDirectory $environmentPath
+    Invoke-ExternalCommand -Command "az" -Arguments @("aks", "stop", "--resource-group", $resourceGroup, "--name", $clusterName, "--subscription", $subscriptionId) -WorkingDirectory $environmentPath
   }
 
   "destroy" {

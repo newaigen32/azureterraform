@@ -34,7 +34,9 @@ python .\python\azure_aks_cluster\reconcile.py --apply
 ```
 
 The AKS script reads
-`components/azure-aks-cluster/terraform.tfvars` unless `--var-file` is supplied.
+`environments/aks-optrack-DEV/terraform.tfvars` unless `--var-file` is supplied.
+The Azure subscription ID is required in that tfvars file. If
+`ARM_SUBSCRIPTION_ID` is also set by automation, both values must match.
 Create and update actions require confirmation. Delete and replace actions also
 require `--allow-destructive`.
 

@@ -1,15 +1,15 @@
 # Copy this file to terraform.tfvars in this directory. Never commit the copy.
-subscription_id = "00000000-0000-0000-0000-000000000000"
+subscription_id = "b1b4c672-6063-47ea-9430-fc5a84fe1096"
 
 location            = "Central India"
-resource_group_name = "aks-learning-rg"
-cluster_name        = "aks-learning"
-dns_prefix          = "aks-learning"
+resource_group_name = "aks-optrack-DEV-rg"
+cluster_name        = "aks-optrack-DEV"
+dns_prefix          = "aks-optrack"
 sku_tier            = "Free"
 
 system_node_pool = {
   name            = "system"
-  vm_size         = "Standard_D4pls_v5"
+  vm_size         = "Standard_D2pls_v5"
   node_count      = 2
   os_sku          = "Ubuntu"
   os_disk_type    = "Managed"
@@ -23,7 +23,10 @@ network_profile = {
   dns_service_ip = "10.2.0.10"
 }
 
-local_account_disabled = false
+local_account_disabled = true
+entra_admin_group_object_ids = [
+  "b1b4c672-6063-47ea-9430-fc5a84fe1096",
+]
 
 # Enable these only while learning the related feature.
 enable_container_registry = false
@@ -31,7 +34,7 @@ container_registry_name   = "replacewithuniqueacrname"
 enable_container_insights = false
 
 tags = {
-  environment = "learning"
+  environment = "DEV"
   managed_by  = "terraform"
   owner       = "replace-me"
   workload    = "aks"

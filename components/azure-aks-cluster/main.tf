@@ -33,6 +33,11 @@ resource "azurerm_kubernetes_cluster" "this" {
   workload_identity_enabled         = true
   local_account_disabled            = var.local_account_disabled
 
+  azure_active_directory_role_based_access_control {
+    admin_group_object_ids = var.entra_admin_group_object_ids
+    azure_rbac_enabled     = false
+  }
+
   network_profile {
     network_plugin      = "azure"
     network_plugin_mode = "overlay"
@@ -46,7 +51,7 @@ resource "azurerm_kubernetes_cluster" "this" {
   }
 
   dynamic "oms_agent" {
-    for_each = var.log_analytics_workspace_id == null ? [] : [var.log_analytics_workspace_id]
+    for_each = var.enable_container_insights ? [var.log_analytics_workspace_id] : []
 
     content {
       log_analytics_workspace_id = oms_agent.value
@@ -57,7 +62,7 @@ resource "azurerm_kubernetes_cluster" "this" {
 }
 
 resource "azurerm_role_assignment" "acr_pull" {
-  count = var.container_registry_id == null ? 0 : 1
+  count = var.enable_container_registry ? 1 : 0
 
   scope                            = var.container_registry_id
   role_definition_name             = "AcrPull"

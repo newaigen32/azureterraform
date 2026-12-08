@@ -34,6 +34,7 @@ REQUIRED_VARIABLES = {
     "system_node_pool",
     "network_profile",
     "local_account_disabled",
+    "entra_admin_group_object_ids",
     "enable_container_registry",
     "container_registry_name",
     "enable_container_insights",
@@ -95,7 +96,8 @@ def validate_configuration(
         and subscription_id.casefold() != expected_subscription_id.casefold()
     ):
         errors.append(
-            "subscription_id must match the ARM_SUBSCRIPTION_ID used by the pipeline."
+            "subscription_id must match ARM_SUBSCRIPTION_ID when that environment "
+            "variable is set."
         )
 
     sku_tier = configuration.get("sku_tier")
@@ -109,6 +111,22 @@ def validate_configuration(
     ):
         if not isinstance(configuration.get(key), bool):
             errors.append(f"{key} must be true or false.")
+
+    admin_group_ids = configuration.get("entra_admin_group_object_ids")
+    if not isinstance(admin_group_ids, list) or not admin_group_ids:
+        errors.append(
+            "entra_admin_group_object_ids must contain at least one Microsoft "
+            "Entra group object ID."
+        )
+    elif not all(
+        isinstance(object_id, str)
+        and SUBSCRIPTION_ID_PATTERN.fullmatch(object_id)
+        and object_id != "00000000-0000-0000-0000-000000000000"
+        for object_id in admin_group_ids
+    ):
+        errors.append(
+            "entra_admin_group_object_ids must contain only real GUID object IDs."
+        )
 
     node_pool = configuration.get("system_node_pool")
     if not isinstance(node_pool, dict):
@@ -276,14 +294,14 @@ def parse_args(repo_root: Path) -> argparse.Namespace:
             "Azure, and optionally reconcile differences."
         )
     )
-    parser.add_argument("--environment", default="aks-learning")
+    parser.add_argument("--environment", default="aks-optrack-DEV")
     parser.add_argument(
         "--var-file",
         type=Path,
         default=(
             repo_root
-            / "components"
-            / "azure-aks-cluster"
+            / "environments"
+            / "aks-optrack-DEV"
             / "terraform.tfvars"
         ),
         help=(

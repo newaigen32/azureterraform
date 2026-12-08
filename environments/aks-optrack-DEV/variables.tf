@@ -1,6 +1,14 @@
 variable "subscription_id" {
   description = "Azure subscription ID used for this environment."
   type        = string
+
+  validation {
+    condition = (
+      can(regex("^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$", var.subscription_id)) &&
+      var.subscription_id != "00000000-0000-0000-0000-000000000000"
+    )
+    error_message = "subscription_id must be a real Azure subscription GUID."
+  }
 }
 
 variable "location" {
@@ -29,7 +37,7 @@ variable "sku_tier" {
 }
 
 variable "system_node_pool" {
-  description = "Required AKS system node pool. D4pls_v5 is an Arm64 SKU."
+  description = "Required AKS system node pool. D2pls_v5 is an Arm64 SKU."
   type = object({
     name            = string
     vm_size         = string
@@ -54,6 +62,20 @@ variable "network_profile" {
 variable "local_account_disabled" {
   description = "Whether local Kubernetes administrator credentials are disabled."
   type        = bool
+}
+
+variable "entra_admin_group_object_ids" {
+  description = "Microsoft Entra group object IDs granted Kubernetes cluster-admin access."
+  type        = list(string)
+
+  validation {
+    condition = length(var.entra_admin_group_object_ids) > 0 && alltrue([
+      for object_id in var.entra_admin_group_object_ids :
+      can(regex("^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$", object_id)) &&
+      object_id != "00000000-0000-0000-0000-000000000000"
+    ])
+    error_message = "entra_admin_group_object_ids must contain at least one real Microsoft Entra group object ID."
+  }
 }
 
 variable "enable_container_registry" {

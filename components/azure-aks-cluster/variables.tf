@@ -52,10 +52,25 @@ variable "local_account_disabled" {
   type        = bool
 }
 
+variable "entra_admin_group_object_ids" {
+  description = "Microsoft Entra group object IDs granted Kubernetes cluster-admin access."
+  type        = list(string)
+}
+
+variable "enable_container_registry" {
+  description = "Whether an ACR is enabled and requires an AcrPull assignment."
+  type        = bool
+}
+
 variable "container_registry_id" {
   description = "Optional ACR resource ID. When set, the module grants AcrPull to the AKS kubelet identity."
   type        = string
   nullable    = true
+}
+
+variable "enable_container_insights" {
+  description = "Whether Container Insights is enabled for this cluster."
+  type        = bool
 }
 
 variable "log_analytics_workspace_id" {

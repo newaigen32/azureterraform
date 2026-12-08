@@ -1,3 +1,8 @@
+output "subscription_id" {
+  description = "Azure subscription containing the AKS environment."
+  value       = var.subscription_id
+}
+
 output "cluster_name" {
   description = "AKS cluster name used by the helper script."
   value       = module.aks.name

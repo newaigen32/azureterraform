@@ -2,7 +2,8 @@
 
 `reconcile.py` owns the AKS workflow:
 
-1. Load and validate `components/azure-aks-cluster/terraform.tfvars`.
+1. Load and validate `environments/aks-optrack-DEV/terraform.tfvars`, including
+   its Azure subscription ID.
 2. Check Terraform formatting and configuration validity.
 3. Refresh Terraform state and compare it with Azure.
 4. Classify changes as create, update, replace, or delete.

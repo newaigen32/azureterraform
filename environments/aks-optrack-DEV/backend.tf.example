@@ -5,6 +5,6 @@ terraform {
     resource_group_name  = "terraform-state-rg"
     storage_account_name = "replacewithstatestorage"
     container_name       = "tfstate"
-    key                  = "aks-learning.tfstate"
+    key                  = "aks-optrack-DEV.tfstate"
   }
 }
